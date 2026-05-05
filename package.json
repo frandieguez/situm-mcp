@@ -14,16 +14,20 @@
     "build": "tsc && node -e \"require('fs').chmodSync('build/index.js', '755')\"",
     "prepare": "npm run build",
     "watch": "tsc --watch",
-    "inspector": "npx @modelcontextprotocol/inspector build/index.js"
+    "inspector": "npx @modelcontextprotocol/inspector build/index.js",
+    "lint": "biome check --write src/",
+    "typecheck": "tsc --noEmit",
+    "format": "biome format --write src/"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",
-    "@situm/sdk-js": "^0.19.0",
+    "@situm/sdk-js": "^0.20.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.4.14",
     "@types/node": "^20.19.39",
     "biome": "^0.3.3",
-    "typescript": "^5.3.3"
+    "typescript": "^6.0.3"
   }
 }

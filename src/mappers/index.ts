@@ -1,15 +1,15 @@
-import { safeToISODate } from '../client/situm.js';
 import type {
+  Apikey,
   BuildingListElement,
   Floor,
+  Geofence,
+  Organization,
+  Paths,
   Poi,
   PoiCategory,
-  Geofence,
-  Paths,
   User,
-  Apikey,
-  Organization,
-} from '../client/situm.js';
+} from "../client/situm.js";
+import { safeToISODate } from "../client/situm.js";
 
 export interface BuildingDto {
   id: number;
@@ -89,7 +89,7 @@ export interface PathsDto {
   links: Array<{
     source: number;
     target: number;
-    origin: 'both' | 'source' | 'target';
+    origin: "both" | "source" | "target";
     tags: string[];
     accessible: boolean;
   }>;
@@ -135,9 +135,9 @@ export function mapBuilding(b: BuildingListElement): BuildingDto {
   return {
     id: b.id,
     name: b.name,
-    address: b.description ?? '',
-    info: b.info ?? '',
-    pictureThumbUrl: b.pictureThumbUrl ?? '',
+    address: b.description ?? "",
+    info: b.info ?? "",
+    pictureThumbUrl: b.pictureThumbUrl ?? "",
     location: { lat: b.location.lat, lng: b.location.lng },
     rotation: b.rotation ?? 0,
     createdAt: safeToISODate(b.createdAt),
@@ -149,9 +149,9 @@ export function mapFloor(f: Floor): FloorDto {
   return {
     id: f.id,
     buildingId: f.buildingId,
-    name: f.name ?? '',
+    name: f.name ?? "",
     floorIndex: f.level,
-    mapUrl: f.maps?.map_url ?? '',
+    mapUrl: f.maps?.map_url ?? "",
     scale: f.maps?.scale ?? 1,
     customFields: mapCustomFields(f.customFields),
     createdAt: safeToISODate(f.createdAt),
@@ -164,19 +164,19 @@ export function mapPoi(p: Poi): PoiDto {
     id: p.id,
     buildingId: p.buildingId,
     floorId: p.floorId,
-    name: p.name ?? '',
-    info: p.info ?? '',
+    name: p.name ?? "",
+    info: p.info ?? "",
     categoryId: p.categoryId ?? 0,
-    categoryName: p.categoryName ?? '',
+    categoryName: p.categoryName ?? "",
     position: {
       lat: p.location.lat,
       lng: p.location.lng,
       floorIndex: p.floorId,
     },
     customFields: mapCustomFields(p.customFields),
-    type: p.type ?? '',
-    icon: p.icon ?? '',
-    selectedIcon: p.selectedIcon ?? '',
+    type: p.type ?? "",
+    icon: p.icon ?? "",
+    selectedIcon: p.selectedIcon ?? "",
     createdAt: safeToISODate(p.createdAt),
     updatedAt: safeToISODate(p.updatedAt),
   };
@@ -186,7 +186,7 @@ export function mapPoiCategory(c: PoiCategory): PoiCategoryDto {
   return {
     id: c.id,
     nameEn: c.nameEn,
-    nameEs: c.nameEs ?? '',
+    nameEs: c.nameEs ?? "",
     code: c.code,
     iconUrl: c.iconUrl,
     selectedIconUrl: c.selectedIconUrl,
@@ -202,8 +202,8 @@ export function mapGeofence(g: Geofence): GeofenceDto {
     buildingId: g.buildingId,
     floorId: g.floorId,
     name: g.name,
-    info: g.info ?? '',
-    code: g.code ?? '',
+    info: g.info ?? "",
+    code: g.code ?? "",
     customFields: mapCustomFields(g.customFields),
     polygonPoints: (g.geometric ?? []).map(([lng, lat]) => ({ lat, lng })),
     type: g.type,
@@ -239,7 +239,7 @@ export function mapUser(u: User): UserDto {
     fullName: u.fullName,
     role: u.role,
     locale: u.locale,
-    info: u.info ?? '',
+    info: u.info ?? "",
     isVerified: u.isVerified,
     groupIds: u.groupIds,
     buildingIds: u.buildingIds,

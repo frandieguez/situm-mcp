@@ -1,9 +1,12 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { SitumClient } from "./client/situm.js";
-import { registerCartographyTools } from "./tools/cartography.js";
-import { registerRealtimeTools } from "./tools/realtime.js";
 import { registerAnalyticsTools } from "./tools/analytics.js";
+import { registerCartographyTools } from "./tools/cartography.js";
+import { registerImageTools } from "./tools/images.js";
+import { registerRealtimeTools } from "./tools/realtime.js";
+import { registerReportTools } from "./tools/reports.js";
+import { registerUserTools } from "./tools/users.js";
 
 function getConfig(): { apiKey: string } {
   const apiKey = process.env.SITUM_API_KEY;
@@ -21,12 +24,15 @@ async function main(): Promise<void> {
 
   const server = new McpServer({
     name: "situm-mcp",
-    version: "0.1.0",
+    version: "0.2.0",
   });
 
   registerCartographyTools(server, client);
   registerRealtimeTools(server, client);
   registerAnalyticsTools(server, client);
+  registerUserTools(server, client);
+  registerReportTools(server, client);
+  registerImageTools(server, client);
 
   const transport = new StdioServerTransport();
   await server.connect(transport);

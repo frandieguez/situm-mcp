@@ -1,5 +1,5 @@
-import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { z } from "zod";
 import type { SitumClient } from "../client/situm.js";
 
 const ISODate = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/, {
@@ -12,7 +12,7 @@ export function registerAnalyticsTools(
 ): void {
   server.tool(
     "get_visitor_count",
-    "Get the number of unique visitors in a building for a given time range. Can be grouped by day or month. Useful for occupancy trends and capacity planning.",
+    "Get the number of unique visitors in a building for a given time range. Can be grouped by day or month.",
     {
       building_id: z
         .number()
@@ -30,17 +30,7 @@ export function registerAnalyticsTools(
         .default("daily")
         .describe("Time aggregation: 'daily' or 'monthly'"),
     },
-    async ({
-      building_id,
-      from,
-      to,
-      group_by,
-    }: {
-      building_id: number;
-      from: string;
-      to: string;
-      group_by: "daily" | "monthly";
-    }) => {
+    async ({ building_id, from, to, group_by }) => {
       const data = await client.getVisitorCount(
         building_id,
         from,
@@ -55,7 +45,7 @@ export function registerAnalyticsTools(
 
   server.tool(
     "get_geofence_sessions",
-    "Get historical records of devices that entered and exited geofences in a building during a time period. Includes entry/exit times and duration in seconds.",
+    "Get historical records of devices that entered and exited geofences in a building during a time period.",
     {
       building_id: z
         .number()
@@ -71,17 +61,7 @@ export function registerAnalyticsTools(
         .optional()
         .describe("Filter results to a specific geofence"),
     },
-    async ({
-      building_id,
-      from,
-      to,
-      geofence_id,
-    }: {
-      building_id: number;
-      from: string;
-      to: string;
-      geofence_id?: number;
-    }) => {
+    async ({ building_id, from, to, geofence_id }) => {
       const sessions = await client.getGeofenceSessions(
         building_id,
         from,
@@ -96,7 +76,7 @@ export function registerAnalyticsTools(
 
   server.tool(
     "get_last_known_positions",
-    "Get the last known position of every user or asset tracked in a building. Useful to know where people or assets were last seen.",
+    "Get the last known position of every user or asset tracked in a building.",
     {
       building_id: z
         .number()
