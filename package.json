@@ -1,0 +1,29 @@
+{
+  "name": "situm-mcp",
+  "version": "0.1.0",
+  "description": "A Model context protocol server to consume Situm data",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "situm-mcp": "./build/index.js"
+  },
+  "files": [
+    "build"
+  ],
+  "scripts": {
+    "build": "tsc && node -e \"require('fs').chmodSync('build/index.js', '755')\"",
+    "prepare": "npm run build",
+    "watch": "tsc --watch",
+    "inspector": "npx @modelcontextprotocol/inspector build/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@situm/sdk-js": "^0.19.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.39",
+    "biome": "^0.3.3",
+    "typescript": "^5.3.3"
+  }
+}
