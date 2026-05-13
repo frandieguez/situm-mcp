@@ -1,6 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import type { SitumClient } from "../client/situm.js";
+import type { ClientContainer } from "../client/situm.js";
 
 const ISODate = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/, {
   message: "Must be an ISO 8601 datetime string, e.g. 2024-01-01T00:00:00.000Z",
@@ -8,7 +8,7 @@ const ISODate = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/, {
 
 export function registerAnalyticsTools(
   server: McpServer,
-  client: SitumClient,
+  container: ClientContainer,
 ): void {
   server.tool(
     "get_visitor_count",
@@ -31,7 +31,7 @@ export function registerAnalyticsTools(
         .describe("Time aggregation: 'daily' or 'monthly'"),
     },
     async ({ building_id, from, to, group_by }) => {
-      const data = await client.getVisitorCount(
+      const data = await container.get().getVisitorCount(
         building_id,
         from,
         to,
@@ -62,7 +62,7 @@ export function registerAnalyticsTools(
         .describe("Filter results to a specific geofence"),
     },
     async ({ building_id, from, to, geofence_id }) => {
-      const sessions = await client.getGeofenceSessions(
+      const sessions = await container.get().getGeofenceSessions(
         building_id,
         from,
         to,
@@ -85,7 +85,7 @@ export function registerAnalyticsTools(
         .describe("The numeric ID of the building"),
     },
     async ({ building_id }: { building_id: number }) => {
-      const positions = await client.getLastKnownPositions(building_id);
+      const positions = await container.get().getLastKnownPositions(building_id);
       return {
         content: [{ type: "text", text: JSON.stringify(positions, null, 2) }],
       };

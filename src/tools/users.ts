@@ -1,11 +1,11 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import type { SitumClient } from "../client/situm.js";
+import type { ClientContainer } from "../client/situm.js";
 import { mapApiKey, mapUser } from "../mappers/index.js";
 
 export function registerUserTools(
   server: McpServer,
-  client: SitumClient,
+  container: ClientContainer,
 ): void {
   server.tool(
     "list_users",
@@ -21,7 +21,7 @@ export function registerUserTools(
       group_ids: z.array(z.string()).optional().describe("Filter by group IDs"),
     },
     async ({ page, size, full_name, building_ids, group_ids }) => {
-      const result = await client.user.getUsers({
+      const result = await container.get().user.getUsers({
         page,
         size,
         fullName: full_name,
@@ -61,7 +61,7 @@ export function registerUserTools(
       user_id: z.string().uuid().describe("The UUID of the user"),
     },
     async ({ user_id }: { user_id: string }) => {
-      const u = await client.user.getUserById(user_id);
+      const u = await container.get().user.getUserById(user_id);
       return {
         content: [{ type: "text", text: JSON.stringify(mapUser(u), null, 2) }],
       };
@@ -117,7 +117,7 @@ export function registerUserTools(
       building_ids,
       verified_by_admin,
     }) => {
-      const created = await client.user.createUser({
+      const created = await container.get().user.createUser({
         email,
         password,
         fullName: full_name,
@@ -177,7 +177,7 @@ export function registerUserTools(
       group_ids,
       building_ids,
     }) => {
-      const existing = await client.user.getUserById(user_id);
+      const existing = await container.get().user.getUserById(user_id);
       const form: Record<string, unknown> = {
         email: email ?? existing.email,
         fullName: full_name ?? existing.fullName,
@@ -190,7 +190,7 @@ export function registerUserTools(
         buildingIds: building_ids ?? existing.buildingIds,
       };
 
-      const updated = await client.user.patchUser(user_id, form as any);
+      const updated = await container.get().user.patchUser(user_id, form as any);
       return {
         content: [
           { type: "text", text: JSON.stringify(mapUser(updated), null, 2) },
@@ -206,7 +206,7 @@ export function registerUserTools(
       user_id: z.string().uuid().describe("The UUID of the user"),
     },
     async ({ user_id }: { user_id: string }) => {
-      await client.user.deleteUser(user_id);
+      await container.get().user.deleteUser(user_id);
       return {
         content: [
           { type: "text", text: `User ${user_id} deleted successfully` },
@@ -220,7 +220,7 @@ export function registerUserTools(
     "Get the list of positioning API keys for the current user.",
     {},
     async () => {
-      const keys = await client.user.getPositioningApikeys();
+      const keys = await container.get().user.getPositioningApikeys();
       return {
         content: [
           {

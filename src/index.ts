@@ -1,38 +1,38 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { SitumClient } from "./client/situm.js";
+import { ClientContainer, SitumClient } from "./client/situm.js";
+import { loadApiKey } from "./config.js";
 import { registerAnalyticsTools } from "./tools/analytics.js";
 import { registerCartographyTools } from "./tools/cartography.js";
+import { registerConfigurationTools } from "./tools/configuration.js";
 import { registerImageTools } from "./tools/images.js";
 import { registerRealtimeTools } from "./tools/realtime.js";
 import { registerReportTools } from "./tools/reports.js";
 import { registerUserTools } from "./tools/users.js";
 
-function getConfig(): { apiKey: string } {
-  const apiKey = process.env.SITUM_API_KEY;
-  if (!apiKey) {
-    console.error("Error: SITUM_API_KEY environment variable is required.");
-    process.exit(1);
+async function buildContainer(): Promise<ClientContainer> {
+  const apiKey = process.env.SITUM_API_KEY ?? (await loadApiKey());
+  if (apiKey) {
+    return new ClientContainer(new SitumClient({ apiKey }));
   }
-  return { apiKey };
+  return new ClientContainer();
 }
 
 async function main(): Promise<void> {
-  const { apiKey } = getConfig();
-
-  const client = new SitumClient({ apiKey });
+  const container = await buildContainer();
 
   const server = new McpServer({
     name: "situm-mcp",
     version: "0.2.0",
   });
 
-  registerCartographyTools(server, client);
-  registerRealtimeTools(server, client);
-  registerAnalyticsTools(server, client);
-  registerUserTools(server, client);
-  registerReportTools(server, client);
-  registerImageTools(server, client);
+  registerConfigurationTools(server, container);
+  registerCartographyTools(server, container);
+  registerRealtimeTools(server, container);
+  registerAnalyticsTools(server, container);
+  registerUserTools(server, container);
+  registerReportTools(server, container);
+  registerImageTools(server, container);
 
   const transport = new StdioServerTransport();
   await server.connect(transport);

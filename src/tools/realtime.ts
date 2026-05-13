@@ -1,6 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import type { SitumClient } from "../client/situm.js";
+import type { ClientContainer } from "../client/situm.js";
 
 interface GeoJSONFeatureProp {
   time: Date;
@@ -13,6 +13,7 @@ interface GeoJSONFeatureProp {
 }
 
 interface GeoJSONFeature {
+  id?: string;
   type: "Feature";
   geometry: {
     type: "Point";
@@ -56,7 +57,7 @@ function safeToISODate(value: Date | string | undefined | null): string {
 
 export function registerRealtimeTools(
   server: McpServer,
-  client: SitumClient,
+  container: ClientContainer,
 ): void {
   server.tool(
     "get_realtime_positions",
@@ -69,7 +70,7 @@ export function registerRealtimeTools(
         .describe("The numeric ID of the building to monitor"),
     },
     async ({ building_id }: { building_id: number }) => {
-      const data = (await client.realtime.getPositions({
+      const data = (await container.get().realtime.getPositions({
         buildingIds: [building_id],
       })) as unknown as GeoJSONFeatureCollection;
 
@@ -78,8 +79,8 @@ export function registerRealtimeTools(
         const props = f.properties;
         const coords = f.geometry?.coordinates ?? [0, 0];
         return {
-          userId: props?.buildingId ? String(props.buildingId) : "",
-          deviceId: data.devicesInfo?.[0]?.id ?? "",
+          userId: "",
+          deviceId: f.id ?? "",
           buildingId: props?.buildingId ?? building_id,
           floorId: props?.floorId ?? 0,
           position: { lat: coords[1], lng: coords[0] },
@@ -105,7 +106,7 @@ export function registerRealtimeTools(
         .describe("The numeric ID of the building"),
     },
     async ({ building_id }: { building_id: number }) => {
-      const data = (await client.realtime.getPositions({
+      const data = (await container.get().realtime.getPositions({
         buildingIds: [building_id],
       })) as unknown as GeoJSONFeatureCollection;
 

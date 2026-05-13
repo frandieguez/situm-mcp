@@ -1,6 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import type { SitumClient } from "../client/situm.js";
+import type { ClientContainer } from "../client/situm.js";
 import {
   mapBuilding,
   mapFloor,
@@ -18,14 +18,14 @@ const CustomFieldSchema = z.object({
 
 export function registerCartographyTools(
   server: McpServer,
-  client: SitumClient,
+  container: ClientContainer,
 ): void {
   server.tool(
     "list_buildings",
     "List all buildings available in the Situm account. Returns id, name, address and location for each building.",
     {},
     async () => {
-      const items = await client.cartography.getBuildings();
+      const items = await container.get().cartography.getBuildings();
       const buildings = items.map(mapBuilding);
       return {
         content: [{ type: "text", text: JSON.stringify(buildings, null, 2) }],
@@ -44,7 +44,7 @@ export function registerCartographyTools(
         .describe("The numeric ID of the building"),
     },
     async ({ building_id }: { building_id: number }) => {
-      const b = await client.cartography.getBuildingById(building_id);
+      const b = await container.get().cartography.getBuildingById(building_id);
       return {
         content: [
           { type: "text", text: JSON.stringify(mapBuilding(b), null, 2) },
@@ -88,7 +88,7 @@ export function registerCartographyTools(
       rotation,
       custom_fields,
     }) => {
-      const created = await client.cartography.createBuilding({
+      const created = await container.get().cartography.createBuilding({
         name,
         location: { lat, lng },
         dimensions: { width, length },
@@ -148,7 +148,7 @@ export function registerCartographyTools(
       if (rotation !== undefined) form.rotation = rotation;
       if (custom_fields) form.customFields = custom_fields;
 
-      const updated = await client.cartography.patchBuilding(
+      const updated = await container.get().cartography.patchBuilding(
         building_id,
         form as any,
       );
@@ -171,7 +171,7 @@ export function registerCartographyTools(
         .describe("The numeric ID of the building"),
     },
     async ({ building_id }: { building_id: number }) => {
-      await client.cartography.deleteBuilding(building_id);
+      await container.get().cartography.deleteBuilding(building_id);
       return {
         content: [
           {
@@ -188,7 +188,7 @@ export function registerCartographyTools(
     "Get information about the current organization.",
     {},
     async () => {
-      const org = await client.cartography.getCurrentOrganization();
+      const org = await container.get().cartography.getCurrentOrganization();
       return {
         content: [
           { type: "text", text: JSON.stringify(mapOrganization(org), null, 2) },
@@ -210,7 +210,7 @@ export function registerCartographyTools(
         .describe("The numeric ID of the building"),
     },
     async ({ building_id }: { building_id: number }) => {
-      const items = await client.cartography.getFloors({
+      const items = await container.get().cartography.getFloors({
         buildingId: building_id,
       });
       const floors = items.map(mapFloor);
@@ -231,7 +231,7 @@ export function registerCartographyTools(
         .describe("The numeric ID of the floor"),
     },
     async ({ floor_id }: { floor_id: number }) => {
-      const f = await client.cartography.getFloorById(floor_id);
+      const f = await container.get().cartography.getFloorById(floor_id);
       return {
         content: [{ type: "text", text: JSON.stringify(mapFloor(f), null, 2) }],
       };
@@ -268,7 +268,7 @@ export function registerCartographyTools(
       level_height,
       custom_fields,
     }) => {
-      const created = await client.cartography.createFloor({
+      const created = await container.get().cartography.createFloor({
         buildingId: building_id,
         level,
         mapId: map_id,
@@ -327,7 +327,7 @@ export function registerCartographyTools(
       if (level_height !== undefined) form.levelHeight = level_height;
       if (custom_fields) form.customFields = custom_fields;
 
-      const updated = await client.cartography.patchFloor(
+      const updated = await container.get().cartography.patchFloor(
         floor_id,
         form as any,
       );
@@ -350,7 +350,7 @@ export function registerCartographyTools(
         .describe("The numeric ID of the floor"),
     },
     async ({ floor_id }: { floor_id: number }) => {
-      await client.cartography.deleteFloor(floor_id);
+      await container.get().cartography.deleteFloor(floor_id);
       return {
         content: [
           { type: "text", text: `Floor ${floor_id} deleted successfully` },
@@ -385,7 +385,7 @@ export function registerCartographyTools(
       const sdkType = type
         ? (type.toLowerCase() as "indoor" | "outdoor")
         : undefined;
-      const items = await client.cartography.getPois({
+      const items = await container.get().cartography.getPois({
         buildingId: building_id,
         ...(sdkType ? { type: sdkType } : {}),
       });
@@ -417,7 +417,7 @@ export function registerCartographyTools(
       poi_id: z.number().int().positive().describe("The numeric ID of the POI"),
     },
     async ({ poi_id }: { poi_id: number }) => {
-      const pois = await client.cartography.getPois();
+      const pois = await container.get().cartography.getPois();
       const poi = pois.find((p) => p.id === poi_id);
       if (!poi) {
         return {
@@ -469,7 +469,7 @@ export function registerCartographyTools(
       icon,
       selected_icon,
     }) => {
-      const created = await client.cartography.createPoi({
+      const created = await container.get().cartography.createPoi({
         buildingId: building_id,
         name,
         position: {
@@ -545,7 +545,7 @@ export function registerCartographyTools(
       if (icon) form.icon = icon;
       if (selected_icon) form.selectedIcon = selected_icon;
 
-      const updated = await client.cartography.patchPoi(poi_id, form as any);
+      const updated = await container.get().cartography.patchPoi(poi_id, form as any);
       return {
         content: [
           { type: "text", text: JSON.stringify(mapPoi(updated), null, 2) },
@@ -561,7 +561,7 @@ export function registerCartographyTools(
       poi_id: z.number().int().positive().describe("The numeric ID of the POI"),
     },
     async ({ poi_id }: { poi_id: number }) => {
-      await client.cartography.deletePoi(poi_id);
+      await container.get().cartography.deletePoi(poi_id);
       return {
         content: [{ type: "text", text: `POI ${poi_id} deleted successfully` }],
       };
@@ -610,7 +610,7 @@ export function registerCartographyTools(
           customFields: p.custom_fields,
         }),
       );
-      const created = await client.cartography.createPoisBulk(forms as any);
+      const created = await container.get().cartography.createPoisBulk(forms as any);
       return {
         content: [
           {
@@ -631,7 +631,7 @@ export function registerCartographyTools(
         .describe("Array of POI IDs to delete"),
     },
     async ({ poi_ids }: { poi_ids: number[] }) => {
-      await client.cartography.deletePoisBulk(poi_ids);
+      await container.get().cartography.deletePoisBulk(poi_ids);
       return {
         content: [
           {
@@ -656,7 +656,7 @@ export function registerCartographyTools(
         .describe("The numeric ID of the building"),
     },
     async ({ building_id }: { building_id: number }) => {
-      const page = await client.cartography.getGeofences({
+      const page = await container.get().cartography.getGeofences({
         buildingIds: [building_id],
       });
       const geofences = (page.data ?? []).map(mapGeofence);
@@ -712,7 +712,7 @@ export function registerCartographyTools(
         (p: { lat: number; lng: number }) => [p.lng, p.lat],
       );
 
-      const created = await client.cartography.createGeofence({
+      const created = await container.get().cartography.createGeofence({
         buildingId: String(building_id),
         floorId: floor_id,
         name,
@@ -773,7 +773,7 @@ export function registerCartographyTools(
       }
       if (custom_fields) form.customFields = custom_fields;
 
-      const updated = await client.cartography.patchGeofence(
+      const updated = await container.get().cartography.patchGeofence(
         geofence_id,
         form as any,
       );
@@ -795,7 +795,7 @@ export function registerCartographyTools(
       geofence_id: z.string().uuid().describe("The UUID of the geofence"),
     },
     async ({ geofence_id }: { geofence_id: string }) => {
-      await client.cartography.deleteGeofence(geofence_id);
+      await container.get().cartography.deleteGeofence(geofence_id);
       return {
         content: [
           {
@@ -814,7 +814,7 @@ export function registerCartographyTools(
     "List all available POI categories.",
     {},
     async () => {
-      const items = await client.cartography.getPoiCategories();
+      const items = await container.get().cartography.getPoiCategories();
       const categories = items.map(mapPoiCategory);
       return {
         content: [{ type: "text", text: JSON.stringify(categories, null, 2) }],
@@ -833,7 +833,7 @@ export function registerCartographyTools(
       selected_icon: z.string().optional().describe("Selected icon image ID"),
     },
     async ({ name_en, name_es, code, icon, selected_icon }) => {
-      const created = await client.cartography.createPoiCategory({
+      const created = await container.get().cartography.createPoiCategory({
         nameEn: name_en,
         nameEs: name_es,
         code,
@@ -874,7 +874,7 @@ export function registerCartographyTools(
       if (icon) form.icon = icon;
       if (selected_icon) form.selectedIcon = selected_icon;
 
-      const updated = await client.cartography.patchPoiCategory(
+      const updated = await container.get().cartography.patchPoiCategory(
         category_id,
         form as any,
       );
@@ -900,7 +900,7 @@ export function registerCartographyTools(
         .describe("The numeric ID of the category"),
     },
     async ({ category_id }: { category_id: number }) => {
-      await client.cartography.deletePoiCategory(category_id);
+      await container.get().cartography.deletePoiCategory(category_id);
       return {
         content: [
           {
@@ -925,7 +925,7 @@ export function registerCartographyTools(
         .describe("The numeric ID of the building"),
     },
     async ({ building_id }: { building_id: number }) => {
-      const items = await client.cartography.getPaths({
+      const items = await container.get().cartography.getPaths({
         buildingId: building_id,
       });
       return {
@@ -986,7 +986,7 @@ export function registerCartographyTools(
           accessible: l.accessible,
         })),
       };
-      const updated = await client.cartography.patchPath(building_id, paths);
+      const updated = await container.get().cartography.patchPath(building_id, paths);
       return {
         content: [
           {

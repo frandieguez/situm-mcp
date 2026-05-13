@@ -1,6 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import type { SitumClient } from "../client/situm.js";
+import type { ClientContainer } from "../client/situm.js";
 
 const ISODate = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/, {
   message: "Must be an ISO 8601 datetime string, e.g. 2024-01-01T00:00:00.000Z",
@@ -8,7 +8,7 @@ const ISODate = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/, {
 
 export function registerReportTools(
   server: McpServer,
-  client: SitumClient,
+  container: ClientContainer,
 ): void {
   server.tool(
     "get_trajectory",
@@ -27,7 +27,7 @@ export function registerReportTools(
         .describe("User UUID. If not provided, returns all users."),
     },
     async ({ building_id, from, to, user_id }) => {
-      const data = await client.reports.getTrajectory({
+      const data = await container.get().reports.getTrajectory({
         buildingId: building_id,
         fromDate: new Date(from),
         toDate: new Date(to),

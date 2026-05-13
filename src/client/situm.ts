@@ -248,6 +248,31 @@ export type PoiCategoryForm = {
   selectedIcon?: string;
 };
 
+export class ClientContainer {
+  private _client: SitumClient | null;
+
+  constructor(client: SitumClient | null = null) {
+    this._client = client;
+  }
+
+  set(client: SitumClient): void {
+    this._client = client;
+  }
+
+  get(): SitumClient {
+    if (!this._client) {
+      throw new Error(
+        'No Situm API key configured. Use the "configure_api_key" tool to set it up.',
+      );
+    }
+    return this._client;
+  }
+
+  isConfigured(): boolean {
+    return this._client !== null;
+  }
+}
+
 export type GeofenceForm = {
   buildingId: string;
   code?: string;

@@ -1,10 +1,10 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import type { SitumClient } from "../client/situm.js";
+import type { ClientContainer } from "../client/situm.js";
 
 export function registerImageTools(
   server: McpServer,
-  client: SitumClient,
+  container: ClientContainer,
 ): void {
   server.tool(
     "upload_image",
@@ -73,7 +73,7 @@ export function registerImageTools(
       const blob = new Blob([imageBuffer as unknown as ArrayBuffer], {
         type: contentType,
       });
-      const result = await client.images.uploadImage(blob, {
+      const result = await container.get().images.uploadImage(blob, {
         filename,
         rtf,
       });
